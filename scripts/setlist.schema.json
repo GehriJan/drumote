@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "setlist.schema.json",
+  "title": "Drummer setlist",
+  "description": "Format of the YAML files that template.typ turns into a PDF.",
+  "type": "object",
+  "required": ["metadata", "schedule"],
+  "additionalProperties": false,
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "description": "Information for the title block and the running header.",
+      "required": ["event"],
+      "additionalProperties": false,
+      "properties": {
+        "event": { "type": "string", "minLength": 1, "description": "Name of the event, e.g. \"Sunday service\"." },
+        "team": { "type": ["string", "null"], "description": "Team or band name." },
+        "date": { "type": ["string", "null"], "description": "Date as free text, e.g. \"13 Sep 2026\"." }
+      }
+    },
+    "schedule": {
+      "type": "array",
+      "description": "Schedule in the order it is played.",
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "description": "Exactly one schedule item. The key decides the kind: `song` is a song, every other key (moderation, sermon, baptism, ...) is rendered as a divider band.",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "song": { "$ref": "#/$defs/song" }
+      },
+      "additionalProperties": {
+        "description": "Non-song item. Leave empty, give a text (shown next to the label) or an object with `note`.",
+        "type": ["null", "string", "object"],
+        "properties": {
+          "note": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "song": {
+      "type": "object",
+      "required": ["title", "structure"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "first_line": { "type": ["string", "null"], "description": "First line of the lyrics as an entry cue." },
+        "tempo": { "$ref": "#/$defs/tempo" },
+        "structure": {
+          "type": "array",
+          "description": "Sections in playing order.",
+          "items": { "$ref": "#/$defs/section" }
+        },
+        "notes": { "$ref": "#/$defs/notes" }
+      }
+    },
+    "tempo": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "bpm": { "type": ["integer", "null"], "minimum": 20, "maximum": 400 },
+        "time_signature": {
+          "type": ["string", "null"],
+          "pattern": "^[1-9][0-9]*/[1-9][0-9]*$",
+          "description": "Time signature, e.g. \"4/4\" or \"6/8\"."
+        },
+        "count_in": {
+          "type": ["boolean", "null"],
+          "description": "true = the song starts with a count-in, false = without (highlighted in the PDF)."
+        }
+      }
+    },
+    "section": {
+      "type": "object",
+      "required": ["section"],
+      "additionalProperties": false,
+      "properties": {
+        "section": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Section name, e.g. Vs1, Ch, PreCh, B. The color is determined by `section-kinds` in the template."
+        },
+        "drums": { "type": ["string", "null"], "description": "Instruction for the drums in this section." },
+        "repeat": { "type": ["integer", "null"], "minimum": 1, "description": "Number of passes (default: 1)." }
+      }
+    },
+    "notes": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "properties": {
+        "special": { "type": ["string", "null"], "description": "Special remark, highlighted in yellow." },
+        "ending": { "type": ["string", "null"], "description": "Note about the ending, highlighted in red." }
+      }
+    }
+  }
+}
